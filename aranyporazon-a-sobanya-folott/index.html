@@ -730,9 +730,10 @@
         `Becsült sorok: BGA/PE Erdély-döntés × ${wPct}. EU/PNRR/Saligny: tényleges megyei állomány / keret.`;
 
       const rows = [];
-      // Keep chronological, then source order
+      // Keep chronological, then source order.
+      // Erdély-wide BGA/PE ghosts stay on the chart only — the Erdély column already has that total.
       const order = { BGA: 1, PE: 2, EU: 3, PNRR: 4, Saligny: 5 };
-      const sorted = [...data].sort(
+      const sorted = data.filter((d) => d.place !== "Erdély").sort(
         (a, b) =>
           a.year - b.year ||
           order[a.source] - order[b.source] ||
