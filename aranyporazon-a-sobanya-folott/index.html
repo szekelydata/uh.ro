@@ -157,6 +157,15 @@
     .bubble.ghost { opacity: 0.3; }
     .bubble:hover { stroke-width: 2.5; }
     .bubble.ghost:hover { opacity: 0.5; }
+    .pack-ring {
+      fill: rgba(255, 255, 255, 0.35);
+      stroke: #8a7f68;
+      stroke-width: 1.5;
+      opacity: 0;
+      transition: opacity 0.7s ease;
+    }
+    .pack-ring.on { opacity: 1; }
+    .bubble-lab { pointer-events: none; }
     .note {
       margin-top: 1rem;
       font-size: 0.78rem;
@@ -312,7 +321,7 @@
       </div>
       <div class="switch" role="group" aria-label="Elrendezés">
         <button type="button" id="btn-timeline" aria-pressed="true">Időrend</button>
-        <button type="button" id="btn-pack" aria-pressed="false">Körpakolás</button>
+        <button type="button" id="btn-pack" aria-pressed="false">Mérleg</button>
       </div>
       <div class="mode-label" id="modeLabel">
         Súly: <strong>53,5%</strong> (HR+CV+MS / erdélyi magyarok, RPL 2021)
@@ -422,6 +431,7 @@
   </div>
   <div class="tip" id="tip"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/d3-hierarchy@3/dist/d3-hierarchy.min.js"></script>
   <script>
     // Erdély-magyarok ≈ 991 176 (RO HU minus Bacau/Bukarest/regat);
     // BGA Erdély-pot → county share inside Erdély, not / all RO HU.
@@ -637,6 +647,8 @@
 
     let mode = "s3"; // hr | s3 — B (HR+CV+MS) az induló nézet
     let layout = "timeline"; // timeline | pack
+    let prevPos = new Map(); // bubble key -> {x,y} from previous render (for animation)
+    let animFrame = null;
 
     function buildData(m) {
       const w = m === "hr" ? W_HR : W_S3;
@@ -995,8 +1007,8 @@
           s.textContent = sub;
           g.appendChild(s);
         }
-        packBand(0, halfW - 8, "#f0e6d6", `MAGYAR CSATORNA → ${region}* · Σ ~${fmt(huSum)} m€`, `Átlag ~${fmt(huAvg)} m€/év (Σ/9 év) · BGA* becsült + PE tény`);
-        packBand(halfW + 8, halfW - 8, "#e4ebe8", `RO / EU CSATORNA → ${region} · Σ ~${fmt(roSum)} m€`, `Átlag ~${fmt(roAvg)} m€/év (Σ/9 év) · EU + PNRR + Saligny tény (Kolozs nélkül)`);
+        packBand(0, halfW - 8, "#f0e6d6", `MAGYAR CSATORNA → ${region}* · összesen ~${fmt(huSum)} m€`, `Átlag ~${fmt(huAvg)} m€/év (összesen/9 év) · BGA* becsült + PE tény`);
+        packBand(halfW + 8, halfW - 8, "#e4ebe8", `RO / EU CSATORNA → ${region} · összesen ~${fmt(roSum)} m€`, `Éves átlag (2017-2025) ~${fmt(roAvg)} m€/év · EU + PNRR + Saligny tény (Kolozs nélkül)`);
       }
 
       // Kolozs and full-Erdély BGA/PE stay in the table only.
@@ -1014,38 +1026,75 @@
       const inFront = ghosts.filter((g) => g.eurM < partner(g));
       const mid = [...solids].sort((a, b) => b.eurM - a.eurM);
 
-      // Pack layout: greedy spiral placement per channel (hu left, ro right).
+      // Pack layout: d3.pack (proper front-chain packing; root circle = enclosing/unit circle per channel).
       const packPos = new Map();
+      const packRoots = {};
       if (layout === "pack") {
         const halfW = innerW / 2;
-        const centers = {
-          hu: { x: halfW * 0.5, y: innerH * 0.56, xMin: 4, xMax: halfW - 12 },
-          ro: { x: halfW + halfW * 0.5, y: innerH * 0.56, xMin: halfW + 12, xMax: innerW - 4 },
-        };
+        const packW = halfW - 16;
+        const packH = innerH - 64;
+        const offsets = { hu: { x: 8, y: 56 }, ro: { x: halfW + 8, y: 56 } };
         ["hu", "ro"].forEach((lane) => {
-          const c = centers[lane];
-          const placed = [];
-          solids
-            .filter((d) => d.lane === lane)
-            .sort((a, b) => b.eurM - a.eurM)
-            .forEach((d) => {
-              const r = rScale(d.eurM);
-              let spot = null;
-              for (let t = 0; t < 6000 && !spot; t++) {
-                const ang = t * 0.42;
-                const dist = 3.1 * Math.sqrt(t) * (r * 0.5 + 3);
-                const px = c.x + dist * Math.cos(ang);
-                const py = c.y + dist * Math.sin(ang) * 0.9;
-                if (px - r < c.xMin || px + r > c.xMax || py - r < 48 || py + r > innerH - 8) continue;
-                const hit = placed.some((p) => Math.hypot(px - p.x, py - p.y) < r + p.r + 1.5);
-                if (!hit) spot = { x: px, y: py };
-              }
-              if (!spot) spot = { x: c.x, y: c.y };
-              placed.push({ x: spot.x, y: spot.y, r });
-              packPos.set(d, spot);
-            });
+          const items = solids.filter((d) => d.lane === lane);
+          if (!items.length) return;
+          const off = offsets[lane];
+          if (typeof d3 !== "undefined" && d3.pack) {
+            const root = d3
+              .pack()
+              .size([packW, packH])
+              .padding(3)
+              .radius((leaf) => (leaf.data && leaf.data.data ? rScale(leaf.data.data.eurM) : 0))(
+              d3
+                .hierarchy({ children: items.map((d) => ({ data: d, value: d.eurM })) })
+                .sum((n) => n.value)
+                .sort((a, b) => b.value - a.value)
+            );
+            root.children.forEach((leaf) =>
+              packPos.set(leaf.data.data, { x: off.x + leaf.x, y: off.y + leaf.y })
+            );
+            packRoots[lane] = { x: off.x + root.x, y: off.y + root.y, r: root.r };
+          } else {
+            // Fallback if the d3-hierarchy CDN is unavailable: greedy spiral placement.
+            const c = { x: off.x + packW / 2, y: off.y + packH / 2 };
+            const placed = [];
+            [...items]
+              .sort((a, b) => b.eurM - a.eurM)
+              .forEach((d) => {
+                const r = rScale(d.eurM);
+                let spot = null;
+                for (let t = 0; t < 6000 && !spot; t++) {
+                  const ang = t * 0.42;
+                  const dist = 3.1 * Math.sqrt(t) * (r * 0.5 + 3);
+                  const px = c.x + dist * Math.cos(ang);
+                  const py = c.y + dist * Math.sin(ang) * 0.9;
+                  if (px - r < off.x || px + r > off.x + packW || py - r < off.y || py + r > off.y + packH) continue;
+                  if (!placed.some((p) => Math.hypot(px - p.x, py - p.y) < r + p.r + 1.5)) spot = { x: px, y: py };
+                }
+                if (!spot) spot = { x: c.x, y: c.y };
+                placed.push({ x: spot.x, y: spot.y, r });
+                packPos.set(d, spot);
+              });
+            const cx = placed.reduce((s, p) => s + p.x, 0) / placed.length;
+            const cy = placed.reduce((s, p) => s + p.y, 0) / placed.length;
+            packRoots[lane] = { x: cx, y: cy, r: Math.max(...placed.map((p) => Math.hypot(p.x - cx, p.y - cy) + p.r)) };
+          }
+        });
+        // Enclosing (unit) circles behind the bubbles, fading in.
+        ["hu", "ro"].forEach((lane) => {
+          const root = packRoots[lane];
+          if (!root) return;
+          const ring = document.createElementNS(svgNS, "circle");
+          ring.setAttribute("class", "pack-ring");
+          ring.setAttribute("cx", root.x);
+          ring.setAttribute("cy", root.y);
+          ring.setAttribute("r", root.r);
+          g.appendChild(ring);
+          requestAnimationFrame(() => ring.classList.add("on"));
         });
       }
+      const keyOf = (d) => d.source + "|" + d.year + "|" + d.lane;
+      const anims = [];
+      const newPos = new Map();
       [...behind, ...mid, ...inFront].forEach((d) => {
         const c = document.createElementNS(svgNS, "circle");
         const cls =
@@ -1055,8 +1104,17 @@
         c.setAttribute("class", cls);
         const pos =
           layout === "pack" ? packPos.get(d) || { x: 0, y: 0 } : { x: x(d.year), y: yPos(d) };
-        c.setAttribute("cx", pos.x);
-        c.setAttribute("cy", pos.y);
+        const key = keyOf(d);
+        newPos.set(key, pos);
+        const from = prevPos.get(key);
+        const drawPos = from || pos;
+        const anim =
+          from && (Math.abs(from.x - pos.x) > 0.5 || Math.abs(from.y - pos.y) > 0.5)
+            ? { c, lab: null, from, to: pos, r: rScale(d.eurM) }
+            : null;
+        if (anim) anims.push(anim);
+        c.setAttribute("cx", drawPos.x);
+        c.setAttribute("cy", drawPos.y);
         c.setAttribute("r", rScale(d.eurM));
         c.setAttribute("fill", colors[d.source]);
         c.addEventListener("mousemove", (e) => {
@@ -1072,16 +1130,51 @@
         c.addEventListener("mouseleave", () => tip.classList.remove("on"));
         g.appendChild(c);
         if (layout === "pack") {
-          const lab = document.createElementNS(svgNS, "text");
-          lab.setAttribute("x", pos.x);
-          lab.setAttribute("y", pos.y + rScale(d.eurM) + 11);
-          lab.setAttribute("text-anchor", "middle");
-          lab.setAttribute("fill", "#5c564c");
-          lab.setAttribute("font-size", "9.5");
-          lab.textContent = d.year;
-          g.appendChild(lab);
+          const rNow = rScale(d.eurM);
+          let fs = 11;
+          const labelFits = (f) => 2.24 * f <= 1.7 * rNow && f <= 1.3 * rNow;
+          while (fs > 6 && !labelFits(fs)) fs -= 0.5;
+          if (labelFits(fs)) {
+            const lab = document.createElementNS(svgNS, "text");
+            lab.setAttribute("class", "bubble-lab");
+            lab.setAttribute("x", drawPos.x);
+            lab.setAttribute("y", drawPos.y);
+            lab.setAttribute("text-anchor", "middle");
+            lab.setAttribute("dominant-baseline", "central");
+            lab.setAttribute("fill", "#fff");
+            lab.setAttribute("font-size", fs);
+            lab.setAttribute("font-weight", "600");
+            lab.textContent = d.year;
+            g.appendChild(lab);
+            if (anim) anim.lab = lab;
+          }
         }
       });
+
+      // Animate bubbles from their previous render positions (layout/mode switch).
+      prevPos = newPos;
+      if (animFrame) cancelAnimationFrame(animFrame);
+      if (anims.length) {
+        const t0 = performance.now();
+        const DUR = 750;
+        const step = (now) => {
+          const t = Math.min(1, (now - t0) / DUR);
+          const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+          anims.forEach((a) => {
+            const px = a.from.x + (a.to.x - a.from.x) * e;
+            const py = a.from.y + (a.to.y - a.from.y) * e;
+            a.c.setAttribute("cx", px);
+            a.c.setAttribute("cy", py);
+            if (a.lab) {
+              a.lab.setAttribute("x", px);
+              a.lab.setAttribute("y", py);
+            }
+          });
+          if (t < 1) animFrame = requestAnimationFrame(step);
+          else animFrame = null;
+        };
+        animFrame = requestAnimationFrame(step);
+      }
 
       document.getElementById("modeLabel").innerHTML =
         mode === "hr"
