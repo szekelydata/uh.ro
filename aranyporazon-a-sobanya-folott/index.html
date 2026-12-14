@@ -736,8 +736,8 @@
         `</div>`;
 
       const slots = {
-        hu: { BGA: 0.42, PE: 0.76 },
-        ro: { EU: 0.26, PNRR: 0.52, Saligny: 0.78 },
+        hu: { BGA: 0.48, PE: 0.78 },
+        ro: { EU: 0.45, PNRR: 0.65, Saligny: 0.84 },
       };
       const yPos = (d) => {
         const top = d.lane === "hu" ? huY0 : roY0;
@@ -753,7 +753,7 @@
       g.setAttribute("transform", `translate(${margin.left},${margin.top})`);
       svg.appendChild(g);
 
-      function bandBg(y0, h, fill) {
+      function band(y0, h, fill, title, sub) {
         const rect = document.createElementNS(svgNS, "rect");
         rect.setAttribute("x", 0);
         rect.setAttribute("y", y0);
@@ -762,9 +762,6 @@
         rect.setAttribute("fill", fill);
         rect.setAttribute("rx", 8);
         g.appendChild(rect);
-      }
-      function bandLabels(y0, title, sub) {
-        // Drawn after bubbles so labels stay readable
         const t = document.createElementNS(svgNS, "text");
         t.setAttribute("class", "band-title");
         t.setAttribute("x", 14);
@@ -781,12 +778,20 @@
 
       const region = mode === "hr" ? "HARGITA" : "HR + CV + MS";
       const wPct = mode === "hr" ? "23,4%" : "53,5%";
-      const huTitle = `MAGYAR CSATORNA → ${region}*`;
-      const huSub = `BGA + PE Erdély × ${wPct} (Erdély-magyar népességarány, becsült)`;
-      const roTitle = `RO / EU CSATORNA → ${region}`;
-      const roSub = "EU + PNRR állomány + Saligny keret (tény; Kolozs nélkül)";
-      bandBg(huY0, huH, "#f0e6d6");
-      bandBg(roY0, roH, "#e4ebe8");
+      band(
+        huY0,
+        huH,
+        "#f0e6d6",
+        `MAGYAR CSATORNA → ${region}*`,
+        `BGA + PE Erdély × ${wPct} (Erdély-magyar népességarány, becsült)`
+      );
+      band(
+        roY0,
+        roH,
+        "#e4ebe8",
+        `RO / EU CSATORNA → ${region}`,
+        "EU + PNRR állomány + Saligny keret (tény; Kolozs nélkül)"
+      );
 
       years.forEach((yr) => {
         const xx = x(yr);
@@ -829,9 +834,6 @@
         c.addEventListener("mouseleave", () => tip.classList.remove("on"));
         g.appendChild(c);
       });
-
-      bandLabels(huY0, huTitle, huSub);
-      bandLabels(roY0, roTitle, roSub);
 
       document.getElementById("modeLabel").innerHTML =
         mode === "hr"
