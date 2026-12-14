@@ -150,7 +150,7 @@
     .band-title { font-size: 13px; font-weight: 700; fill: var(--ink); }
     .band-sub { font-size: 10px; fill: var(--muted); }
     .bubble { stroke: #fff; stroke-width: 1.5; cursor: pointer; opacity: 1; }
-    .bubble.imputed { stroke-dasharray: 3 2; stroke-width: 2; }
+    .bubble.imputed { stroke-width: 1.5; }
     .bubble.ghost { opacity: 0.3; }
     .bubble:hover { stroke-width: 2.5; }
     .bubble.ghost:hover { opacity: 0.5; }
@@ -912,10 +912,11 @@
         g.appendChild(lab);
       });
 
-      // Erdély-wide BGA/PE ghosts at 30%, behind the scaled circle.
-      // Kolozs stays in the table only.
+      // Kolozs and full-Erdély BGA stay in the table only.
       const solids = data.filter((d) => !d.ghost && d.place !== "Kolozs");
-      const ghosts = data.filter((d) => d.ghost && d.place !== "Kolozs");
+      const ghosts = data.filter(
+        (d) => d.ghost && d.place !== "Kolozs" && !(d.source === "BGA" && d.place === "Erdély")
+      );
       const partner = (g) => {
         const p = solids.find(
           (s) => s.year === g.year && s.source === g.source && s.lane === g.lane
