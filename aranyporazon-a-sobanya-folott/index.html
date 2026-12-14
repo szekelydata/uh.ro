@@ -829,26 +829,8 @@
         const i = years.indexOf(y);
         return 130 + (i / (years.length - 1)) * (innerW - 130);
       };
-      const rScale = (eurM) => Math.sqrt(eurM) * (mode === "hr" ? 2.05 : 1.55);
-
-      // HTML size legend (outside SVG — no overlap with color legend / bubbles)
-      const sizeVals = mode === "hr" ? [20, 100, 400] : [40, 200, 800];
-      const pxPer = mode === "hr" ? 2.05 : 1.55;
-      document.getElementById("sizeLegend").innerHTML =
-        `<div class="cap">Buborékméret</div>` +
-        `<div class="bubbles">` +
-        sizeVals
-          .map((v) => {
-            const d = Math.max(10, Math.min(44, Math.sqrt(v) * pxPer * 2));
-            return (
-              `<div class="item">` +
-              `<span class="ring" style="width:${d}px;height:${d}px"></span>` +
-              `<span>${v} m€</span>` +
-              `</div>`
-            );
-          })
-          .join("") +
-        `</div>`;
+      // Area ∝ euros. One scale for both modes so a given amount is the same circle.
+      const rScale = (eurM) => Math.sqrt(Math.max(0, eurM)) * 1.35;
 
       const slots = {
         hu: { BGA: 0.42, PE: 0.76 },
@@ -930,10 +912,10 @@
         g.appendChild(lab);
       });
 
-      // Ghosts (Erdély-wide BGA/PE, Kolozs) at 30%.
-      // Larger ghost sits behind the solid bubble; smaller ghost in front.
-      const solids = data.filter((d) => !d.ghost);
-      const ghosts = data.filter((d) => d.ghost);
+      // Erdély-wide BGA/PE ghosts at 30%, behind the scaled circle.
+      // Kolozs stays in the table only.
+      const solids = data.filter((d) => !d.ghost && d.place !== "Kolozs");
+      const ghosts = data.filter((d) => d.ghost && d.place !== "Kolozs");
       const partner = (g) => {
         const p = solids.find(
           (s) => s.year === g.year && s.source === g.source && s.lane === g.lane
@@ -974,6 +956,28 @@
         mode === "hr"
           ? 'Súly: <strong>23,4%</strong> (Hargita / erdélyi magyarok)'
           : 'Súly: <strong>53,5%</strong> (HR+CV+MS / erdélyi magyarok)';
+
+      paintSizeLegend = () => {
+        const box = svg.getBoundingClientRect();
+        const scale = (box.width || host.clientWidth || width) / width;
+        const sizeVals = [50, 200, 800];
+        document.getElementById("sizeLegend").innerHTML =
+          `<div class="cap">Buborékméret · terület ∝ millió €</div>` +
+          `<div class="bubbles">` +
+          sizeVals
+            .map((v) => {
+              const d = 2 * rScale(v) * scale;
+              return (
+                `<div class="item">` +
+                `<span class="ring" style="width:${d}px;height:${d}px"></span>` +
+                `<span>${v} m€</span>` +
+                `</div>`
+              );
+            })
+            .join("") +
+          `</div>`;
+      };
+      requestAnimationFrame(paintSizeLegend);
     }
 
     function setMode(m) {
@@ -983,8 +987,10 @@
       render();
     }
 
+    let paintSizeLegend = () => {};
     document.getElementById("btn-hr").addEventListener("click", () => setMode("hr"));
     document.getElementById("btn-s3").addEventListener("click", () => setMode("s3"));
+    window.addEventListener("resize", () => paintSizeLegend());
     render();
   </script>
 </body>
