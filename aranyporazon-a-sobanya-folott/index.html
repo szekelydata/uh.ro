@@ -644,6 +644,7 @@
       Saligny: "#bf3100",
     };
     const years = [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025];
+    const axisYears = [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
 
     let mode = "s3"; // hr | s3 — B (HR+CV+MS) az induló nézet
     let layout = "timeline"; // timeline | pack
@@ -891,10 +892,10 @@
       const huY0 = 0;
       const roY0 = huH + gap;
 
-      const x = (y) => {
-        const i = years.indexOf(y);
-        return 130 + (i / (years.length - 1)) * (innerW - 130);
-      };
+      const axisPad = 70;
+      const x = (y) =>
+        axisPad +
+        ((y - axisYears[0]) / (axisYears[axisYears.length - 1] - axisYears[0])) * (innerW - 2 * axisPad);
       // Area ∝ euros. One scale for both modes so a given amount is the same circle.
       const rScale = (eurM) => Math.sqrt(Math.max(0, eurM)) * 1.55;
 
@@ -958,7 +959,7 @@
           "EU + PNRR állomány + Saligny keret (tény; Kolozs nélkül)"
         );
 
-        years.forEach((yr) => {
+        axisYears.forEach((yr) => {
           const xx = x(yr);
           const grid = document.createElementNS(svgNS, "line");
           grid.setAttribute("x1", xx);
