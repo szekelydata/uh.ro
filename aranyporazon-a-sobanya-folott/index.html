@@ -15,6 +15,7 @@
       --eu: #f5bb00;
       --pnrr: #d76a03;
       --sal: #bf3100;
+      --clj: #7a1f0a;
       --accent: #1a1a1a;
     }
     * { box-sizing: border-box; }
@@ -149,8 +150,8 @@
     svg { width: 100%; height: auto; display: block; }
     .band-title { font-size: 13px; font-weight: 700; fill: var(--ink); }
     .band-sub { font-size: 10px; fill: var(--muted); }
-    .bubble { stroke: #fff; stroke-width: 1.5; cursor: pointer; opacity: 0.9; }
-    .bubble.imputed { stroke-dasharray: 3 2; stroke-width: 2; }
+    .bubble { stroke: #fff; stroke-width: 1.5; cursor: pointer; opacity: 1; }
+    .bubble.imputed { stroke-dasharray: 3 2; stroke-width: 2; opacity: 0.88; }
     .bubble:hover { opacity: 1; stroke-width: 2.5; }
     .note {
       margin-top: 1rem;
@@ -245,6 +246,7 @@
     table.nums .src-eu { color: var(--eu); font-weight: 650; }
     table.nums .src-pnrr { color: var(--pnrr); font-weight: 650; }
     table.nums .src-sal { color: var(--sal); font-weight: 650; }
+    table.nums .src-clj { color: var(--clj); font-weight: 650; }
     table.nums .empty { color: #bbb; }
     table.nums a.val {
       color: inherit;
@@ -316,17 +318,18 @@
       Ami Kolozsvárra ráhúzódik, az Hargita / CV / MS tényleges szeletét
       csökkenti — ezért a <code>Erdély × súly</code> ábrázolt érték
       <strong>inkább felső becslés</strong> a székely megyékre.
-      A RO sávra Kolozs szándékosan nincs (~12,9 md lej uniós állomány
-      önmagában elnyelné az ábrát).
+      A RO sávon Kolozs EU (~12,9 md lej) most <em>látszik</em>, de a sáv
+      széléig van vágva — így nem nyeli el az egész ábrát.
     </div>
 
     <div class="legend-block">
       <div class="legend">
-        <span><i class="swatch" style="background:var(--bga)"></i>BGA* (becsült)</span>
+        <span><i class="swatch" style="background:var(--bga)"></i>BGA Erdély (tény döntés)</span>
         <span><i class="swatch" style="background:var(--pe)"></i>Pro Economica* (becsült)</span>
         <span><i class="swatch" style="background:var(--eu)"></i>EU / kohézió (tény)</span>
         <span><i class="swatch" style="background:var(--pnrr)"></i>PNRR (tény állomány)</span>
         <span><i class="swatch" style="background:var(--sal)"></i>Anghel Saligny (tény keret)</span>
+        <span><i class="swatch" style="background:var(--clj)"></i>Kolozs EU (tény, vágott)</span>
       </div>
       <div class="size-legend" id="sizeLegend" aria-label="Buborékméret"></div>
     </div>
@@ -529,6 +532,13 @@
         refs: [L.efor],
       }],
     };
+    // Kolozs EU stock — shown clipped so it does not swallow the chart
+    const cljEu = [{
+      year: 2024,
+      eurM: 2580,
+      note: "Kolozs 2021–27 ~12,9 md lej (Székelyhon–MIPE)",
+      refs: [L.szekelyhonEu],
+    }];
 
     const colors = {
       BGA: "#8ea604",
@@ -536,6 +546,7 @@
       EU: "#f5bb00",
       PNRR: "#d76a03",
       Saligny: "#bf3100",
+      CLJ: "#7a1f0a",
     };
     const years = [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025];
 
@@ -550,10 +561,10 @@
           year: d.year,
           source: "BGA",
           lane: "hu",
-          imputed: true,
-          eurM: Math.round(d.eurM * w),
-          label: `BGA* → ${region}`,
-          note: `Erdély ${d.eurM} m€ × ${Math.round(w * 1000) / 10}% · ${d.note}`,
+          imputed: false,
+          eurM: d.eurM,
+          label: `BGA → Erdély`,
+          note: `Erdély döntés (teljes) · ${d.note}`,
           refs: d.refs,
         });
       });
@@ -605,6 +616,18 @@
           refs: d.refs,
         });
       });
+      cljEu.forEach((d) => {
+        out.push({
+          year: d.year,
+          source: "CLJ",
+          lane: "ro",
+          imputed: false,
+          eurM: d.eurM,
+          label: `EU → Kolozs`,
+          note: d.note,
+          refs: d.refs,
+        });
+      });
       return out;
     }
 
@@ -622,7 +645,7 @@
 
       const rows = [];
       // Keep chronological, then source order
-      const order = { BGA: 1, PE: 2, EU: 3, PNRR: 4, Saligny: 5 };
+      const order = { BGA: 1, PE: 2, EU: 3, PNRR: 4, Saligny: 5, CLJ: 6 };
       const sorted = [...data].sort((a, b) => a.year - b.year || order[a.source] - order[b.source]);
 
       sorted.forEach((d) => {
@@ -639,7 +662,7 @@
           baseHtml = raw
             ? link(`~${fmt(raw.eurM)} m€`, `${primary.label} · Erdély döntés`)
             : "—";
-          weight = `× ${wPct}`;
+          weight = "Erdély (teljes)";
         } else if (d.source === "PE") {
           const raw = peErdely.find((x) => x.year === d.year);
           baseHtml = raw
@@ -655,25 +678,29 @@
         } else if (d.source === "Saligny") {
           baseHtml = mode === "hr" ? "Hargita keret" : "3 megye keret";
           weight = "tény";
+        } else if (d.source === "CLJ") {
+          baseHtml = "Kolozs állomány";
+          weight = "tény";
         }
 
         const srcClass =
           d.source === "BGA" ? "src-bga" :
           d.source === "PE" ? "src-pe" :
           d.source === "EU" ? "src-eu" :
-          d.source === "PNRR" ? "src-pnrr" : "src-sal";
+          d.source === "PNRR" ? "src-pnrr" :
+          d.source === "CLJ" ? "src-clj" : "src-sal";
         const srcLabel =
           d.source === "BGA" ? "BGA" :
           d.source === "PE" ? "Pro Economica" :
           d.source === "EU" ? "EU / kohézió" :
-          d.source === "PNRR" ? "PNRR" : "Anghel Saligny";
+          d.source === "PNRR" ? "PNRR" :
+          d.source === "CLJ" ? "Kolozs EU" : "Anghel Saligny";
         const tag = d.imputed
           ? '<span class="tag imp">becsült</span>'
           : '<span class="tag act">tény</span>';
 
-        // Imputed: source documents Erdély total → link that column.
-        // Actual RO stock/keret: link the plotted number.
-        const valHtml = d.imputed
+        // PE (becsült): link Erdély base. BGA/RO tény: link plotted number.
+        const valHtml = d.source === "PE"
           ? `<strong>~${fmt(d.eurM)}</strong>`
           : link(`~${fmt(d.eurM)}`, primary ? primary.label : "");
 
@@ -737,8 +764,8 @@
 
       const slots = {
         hu: { BGA: 0.42, PE: 0.76 },
-        // top → bottom: Saligny, EU, PNRR (same spacing as before)
-        ro: { Saligny: 0.26, EU: 0.52, PNRR: 0.78 },
+        // top → bottom: Saligny, EU(+CLJ), PNRR
+        ro: { Saligny: 0.26, EU: 0.52, CLJ: 0.52, PNRR: 0.78 },
       };
       const yPos = (d) => {
         const top = d.lane === "hu" ? huY0 : roY0;
@@ -784,15 +811,38 @@
         huH,
         "#f0e6d6",
         `MAGYAR CSATORNA → ${region}*`,
-        `BGA + PE Erdély × ${wPct} (Erdély-magyar népességarány, becsült)`
+        `BGA = teljes Erdély-döntés · PE × ${wPct} (becsült)`
       );
       band(
         roY0,
         roH,
         "#e4ebe8",
         `RO / EU CSATORNA → ${region}`,
-        "EU + PNRR állomány + Saligny keret (tény; Kolozs nélkül)"
+        "EU + PNRR + Saligny · Kolozs EU vágva a sáv széléig"
       );
+
+      // Clip bubbles to band boxes (Kolozs / large BGA do not spill)
+      const defs = document.createElementNS(svgNS, "defs");
+      function makeClip(id, y0, h) {
+        const cp = document.createElementNS(svgNS, "clipPath");
+        cp.setAttribute("id", id);
+        const r = document.createElementNS(svgNS, "rect");
+        r.setAttribute("x", 0);
+        r.setAttribute("y", y0);
+        r.setAttribute("width", innerW);
+        r.setAttribute("height", h);
+        cp.appendChild(r);
+        defs.appendChild(cp);
+      }
+      makeClip("clip-hu", huY0, huH);
+      makeClip("clip-ro", roY0, roH);
+      g.appendChild(defs);
+      const gHu = document.createElementNS(svgNS, "g");
+      gHu.setAttribute("clip-path", "url(#clip-hu)");
+      g.appendChild(gHu);
+      const gRo = document.createElementNS(svgNS, "g");
+      gRo.setAttribute("clip-path", "url(#clip-ro)");
+      g.appendChild(gRo);
 
       years.forEach((yr) => {
         const xx = x(yr);
@@ -830,10 +880,11 @@
             `<strong>${d.label}</strong><br>` +
             `${d.year} · ~${d.eurM} millió €` +
             (d.imputed ? " · becsült*" : " · tény") +
+            (d.source === "CLJ" ? " · vágott" : "") +
             `<br><span style="opacity:.85">${d.note}</span>`;
         });
         c.addEventListener("mouseleave", () => tip.classList.remove("on"));
-        g.appendChild(c);
+        (d.lane === "hu" ? gHu : gRo).appendChild(c);
       });
 
       document.getElementById("modeLabel").innerHTML =
