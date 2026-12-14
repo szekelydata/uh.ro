@@ -912,11 +912,9 @@
         g.appendChild(lab);
       });
 
-      // Kolozs and full-Erdély BGA stay in the table only.
+      // Kolozs and full-Erdély BGA/PE stay in the table only.
       const solids = data.filter((d) => !d.ghost && d.place !== "Kolozs");
-      const ghosts = data.filter(
-        (d) => d.ghost && d.place !== "Kolozs" && !(d.source === "BGA" && d.place === "Erdély")
-      );
+      const ghosts = data.filter((d) => d.ghost && d.place !== "Kolozs" && d.place !== "Erdély");
       const partner = (g) => {
         const p = solids.find(
           (s) => s.year === g.year && s.source === g.source && s.lane === g.lane
@@ -961,7 +959,7 @@
       paintSizeLegend = () => {
         const box = svg.getBoundingClientRect();
         const scale = (box.width || host.clientWidth || width) / width;
-        const sizeVals = [50, 200, 800];
+        const sizeVals = [50, 200];
         document.getElementById("sizeLegend").innerHTML =
           `<div class="cap">Buborékméret · terület ∝ millió €</div>` +
           `<div class="bubbles">` +
