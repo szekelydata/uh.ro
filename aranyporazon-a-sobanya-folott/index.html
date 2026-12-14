@@ -87,7 +87,7 @@
     .legend-block {
       display: flex;
       flex-wrap: wrap;
-      align-items: flex-end;
+      align-items: center;
       justify-content: space-between;
       gap: 0.75rem 1.5rem;
       margin-bottom: 0.85rem;
@@ -118,10 +118,13 @@
     }
     .size-legend {
       display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
+      flex-direction: row;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 0.65rem;
       font-size: 0.75rem;
       color: var(--muted);
+      white-space: nowrap;
     }
     .size-legend .cap {
       font-weight: 650;
@@ -131,12 +134,12 @@
     }
     .size-legend .bubbles {
       display: flex;
-      align-items: flex-end;
-      gap: 0.85rem;
+      align-items: center;
+      gap: 0.75rem;
     }
     .size-legend .item {
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
       align-items: center;
       gap: 0.3rem;
     }
@@ -293,6 +296,7 @@
 <body>
   <div class="wrap">
     <h1>Erdélyi támogatások időrendben – Hargita megye vagy Székelyföld skálán</h1>
+    <p class="dek"><a href="vega.html">Vega-Lite változat</a></p>
     <p class="dek">
       Buborékméret ≈ támogatás mértéke millió €
       <br>BGA / Pro Economica: az <strong>Erdély</strong>-szintű támogtás megyei magyar <strong>népességarányos</strong> visszaosztása ★
@@ -961,7 +965,7 @@
         const scale = (box.width || host.clientWidth || width) / width;
         const sizeVals = [50, 200];
         document.getElementById("sizeLegend").innerHTML =
-          `<div class="cap">Buborékméret · terület ∝ millió €</div>` +
+          `<div class="cap">Buborékméret</div>` +
           `<div class="bubbles">` +
           sizeVals
             .map((v) => {
