@@ -310,7 +310,7 @@
     <h1>Erdélyi támogatások időrendben – Hargita megye vagy Székelyföld skálán</h1>
     <p class="dek">
       Buborékméret ≈ támogatás mértéke millió €
-      <br>BGA: az <strong>Erdély</strong>-szintű támogatás megyei magyar <strong>népességarányos</strong> visszaosztása ★ · Pro Economica: tényleges székelyföldi megyei bontás
+      <br>BGA: az <strong>Erdély</strong>-szintű támogatás megyei magyar <strong>népességarányos</strong> visszaosztása ★ <br>Pro Economica: tényleges székelyföldi megyei bontás
       <br>EU, PNRR, Saligny: tényleges megyei állomány / keret
     </p>
 
@@ -336,8 +336,8 @@
       Ami Kolozsvárra ráhúzódik, az Hargita / CV / MS tényleges szeletét
       csökkenti — ezért a <code>HR + CV + MS</code> ábrázolt érték
       <strong>inkább felső becslés</strong> a székely megyékre.
-      A RO sávra Kolozs megye szándékosan nincs feltűntetve (~12,9 md lej uniós állomány
-      önmagában elnyelné az ábrát).
+      A RO / EU sávra Kolozs megye szándékosan nincs feltűntetve (~12,9 md lej uniós állomány
+      önmagában elnyelné az ábrát - ez egyedül másfélszer annyi, mint <code>HR + CV + MS</code> összesen).
     </div>
 
     <div class="legend-block">
@@ -1094,6 +1094,12 @@
         });
       }
       const keyOf = (d) => d.source + "|" + d.year + "|" + d.lane;
+      const labelFontFor = (r) => {
+        let fs = 11;
+        const fits = (f) => 2.24 * f <= 1.7 * r && f <= 1.3 * r;
+        while (fs > 6 && !fits(fs)) fs -= 0.5;
+        return fits(fs) ? fs : null;
+      };
       const anims = [];
       const newPos = new Map();
       [...behind, ...mid, ...inFront].forEach((d) => {
@@ -1106,17 +1112,20 @@
         const pos =
           layout === "pack" ? packPos.get(d) || { x: 0, y: 0 } : { x: x(d.year), y: yPos(d) };
         const key = keyOf(d);
-        newPos.set(key, pos);
+        const toR = rScale(d.eurM);
+        newPos.set(key, { x: pos.x, y: pos.y, r: toR });
         const from = prevPos.get(key);
-        const drawPos = from || pos;
-        const anim =
-          from && (Math.abs(from.x - pos.x) > 0.5 || Math.abs(from.y - pos.y) > 0.5)
-            ? { c, lab: null, from, to: pos, r: rScale(d.eurM) }
-            : null;
-        if (anim) anims.push(anim);
-        c.setAttribute("cx", drawPos.x);
-        c.setAttribute("cy", drawPos.y);
-        c.setAttribute("r", rScale(d.eurM));
+        const hadPrev = prevPos.size > 0;
+        const startPos = from || (hadPrev ? { x: pos.x, y: pos.y, r: 0 } : { x: pos.x, y: pos.y, r: toR });
+        const anim = { c, lab: null, from: startPos, to: pos, fromR: startPos.r, toR, fromFs: null, toFs: null };
+        if (
+          hadPrev &&
+          (Math.abs(startPos.x - pos.x) > 0.5 || Math.abs(startPos.y - pos.y) > 0.5 || Math.abs(startPos.r - toR) > 0.5)
+        )
+          anims.push(anim);
+        c.setAttribute("cx", startPos.x);
+        c.setAttribute("cy", startPos.y);
+        c.setAttribute("r", startPos.r);
         c.setAttribute("fill", colors[d.source]);
         c.addEventListener("mousemove", (e) => {
           tip.classList.add("on");
@@ -1131,23 +1140,22 @@
         c.addEventListener("mouseleave", () => tip.classList.remove("on"));
         g.appendChild(c);
         if (layout === "pack") {
-          const rNow = rScale(d.eurM);
-          let fs = 11;
-          const labelFits = (f) => 2.24 * f <= 1.7 * rNow && f <= 1.3 * rNow;
-          while (fs > 6 && !labelFits(fs)) fs -= 0.5;
-          if (labelFits(fs)) {
+          const fs = labelFontFor(toR);
+          if (fs !== null) {
+            anim.toFs = fs;
+            anim.fromFs = labelFontFor(anim.fromR);
             const lab = document.createElementNS(svgNS, "text");
             lab.setAttribute("class", "bubble-lab");
-            lab.setAttribute("x", drawPos.x);
-            lab.setAttribute("y", drawPos.y);
+            lab.setAttribute("x", startPos.x);
+            lab.setAttribute("y", startPos.y);
             lab.setAttribute("text-anchor", "middle");
             lab.setAttribute("dominant-baseline", "central");
             lab.setAttribute("fill", "#fff");
-            lab.setAttribute("font-size", fs);
+            lab.setAttribute("font-size", anim.fromFs !== null ? anim.fromFs : fs);
             lab.setAttribute("font-weight", "600");
             lab.textContent = d.year;
             g.appendChild(lab);
-            if (anim) anim.lab = lab;
+            anim.lab = lab;
           }
         }
       });
@@ -1164,11 +1172,15 @@
           anims.forEach((a) => {
             const px = a.from.x + (a.to.x - a.from.x) * e;
             const py = a.from.y + (a.to.y - a.from.y) * e;
+            const rr = a.fromR + (a.toR - a.fromR) * e;
             a.c.setAttribute("cx", px);
             a.c.setAttribute("cy", py);
+            a.c.setAttribute("r", rr);
             if (a.lab) {
               a.lab.setAttribute("x", px);
               a.lab.setAttribute("y", py);
+              if (a.fromFs !== null && a.toFs !== null)
+                a.lab.setAttribute("font-size", a.fromFs + (a.toFs - a.fromFs) * e);
             }
           });
           if (t < 1) animFrame = requestAnimationFrame(step);
