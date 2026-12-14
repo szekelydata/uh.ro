@@ -204,7 +204,7 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 0.82rem;
-      min-width: 720px;
+      min-width: 880px;
     }
     table.nums th,
     table.nums td {
@@ -231,6 +231,9 @@
     }
     table.nums tbody tr:last-child td { border-bottom: 0; }
     table.nums tbody tr:hover { background: #faf7f1; }
+    table.nums th:not(:last-child),
+    table.nums td:not(:last-child) { white-space: nowrap; }
+    table.nums td:last-child { min-width: 280px; }
     table.nums .muted { color: var(--muted); font-size: 0.78rem; }
     table.nums .tag {
       display: inline-block;
@@ -281,12 +284,12 @@
       color: var(--muted);
     }
     .sources li { margin-bottom: 0.35rem; }
-    .sources a {
+    .sources a, #footnote a {
       color: var(--eu);
       text-decoration: underline;
       text-underline-offset: 2px;
     }
-    .sources a:hover { color: var(--ink); }
+    .sources a:hover, #footnote a:hover { color: var(--ink); }
     .sources .what {
       color: var(--ink);
       font-weight: 650;
@@ -298,17 +301,21 @@
     <h1>Erdélyi támogatások időrendben – Hargita megye vagy Székelyföld skálán</h1>
     <p class="dek">
       Buborékméret ≈ támogatás mértéke millió €
-      <br>BGA / Pro Economica: az <strong>Erdély</strong>-szintű támogtás megyei magyar <strong>népességarányos</strong> visszaosztása ★
+      <br>BGA: az <strong>Erdély</strong>-szintű támogatás megyei magyar <strong>népességarányos</strong> visszaosztása ★ · Pro Economica: tényleges székelyföldi megyei bontás
       <br>EU, PNRR, Saligny: tényleges megyei állomány / keret
     </p>
 
     <div class="switch-row">
       <div class="switch" role="group" aria-label="Összehasonlítás">
-        <button type="button" id="btn-hr" aria-pressed="true">A · csak Hargita</button>
-        <button type="button" id="btn-s3" aria-pressed="false">B · HR + CV + MS</button>
+        <button type="button" id="btn-hr" aria-pressed="false">A · csak Hargita</button>
+        <button type="button" id="btn-s3" aria-pressed="true">B · HR + CV + MS</button>
+      </div>
+      <div class="switch" role="group" aria-label="Elrendezés">
+        <button type="button" id="btn-timeline" aria-pressed="true">Időrend</button>
+        <button type="button" id="btn-pack" aria-pressed="false">Körpakolás</button>
       </div>
       <div class="mode-label" id="modeLabel">
-        Súly: <strong>23,4%</strong> (Hargita / erdélyi magyarok, RPL 2021)
+        Súly: <strong>53,5%</strong> (HR+CV+MS / erdélyi magyarok, RPL 2021)
       </div>
     </div>
 
@@ -327,7 +334,7 @@
     <div class="legend-block">
       <div class="legend">
         <span><i class="swatch" style="background:var(--bga)"></i>BGA*</span>
-        <span><i class="swatch" style="background:var(--pe)"></i>Pro Economica*</span>
+        <span><i class="swatch" style="background:var(--pe)"></i>Pro Economica (tény)</span>
         <span><i class="swatch" style="background:var(--eu)"></i>EU / kohézió (tény)</span>
         <span><i class="swatch" style="background:var(--pnrr)"></i>PNRR (tény, folyamatban)</span>
         <span><i class="swatch" style="background:var(--sal)"></i>Anghel Saligny (tény, keret)</span>
@@ -340,8 +347,8 @@
     <div class="table-block">
       <h2>Számok táblázatban</h2>
       <p class="dek-sm" id="tableDek">
-        Minden buborék egy sor. Becsült = Erdély-döntés × népességarány.
-        EU / PNRR / Saligny = tényleges megyei állomány / programkeret (nem éves kifizetés).
+        Minden buborék egy sor. Becsült = csak BGA Erdély-döntés × népességarány.
+        PE / EU / PNRR / Saligny = tényleges megyei állomány / programkeret (nem éves kifizetés).
       </p>
       <div class="table-scroll">
         <table class="nums" id="numTable">
@@ -361,9 +368,10 @@
     </div>
 
     <p class="note" id="footnote">
-      Súlyok (Erdély-nevező): Hargita 232 157 / ~991 176 = 23,4%;
-      HR+CV+MS 530 615 / ~991 176 = 53,5% (RPL 2021).
-      ★ = becsült (népességarány); EU/PNRR/Saligny = többéves állomány/keret, nem év/év kifizetés.
+      Súlyok: Hargita 232 157 / ~991 176 (Erdély) = 23,4%; HR+CV+MS 530 615 / ~991 176 (Erdély) = 53,5% (<a href="https://www.cristianmarchis.ro/?g=eth-hu&lang=en&page=recensamant" target="_blank" rel="noopener">RPL 2021</a>).
+      <br>* = becsült érték (csak BGA); PE/EU/PNRR/Saligny = többéves állomány/keret, nem év/év kifizetés.
+      <br>BGA 2019/2022/2023: egyedi* támogatási sor, nem teljes Erdély-összeg — a többi évvel nem összehasonlítható.
+      EU 2021–27 és PNRR: MIPE/BazaDate élő állomány 2026-09 körüli snapshotja.
     </p>
 
     <div class="sources">
@@ -373,25 +381,31 @@
           <span class="what">BGA Erdély (döntések):</span>
           <a href="https://atlatszo.ro/nerdely/hataron-tuli-tamogatasok-2021-bethlen-gabor-alap/" target="_blank" rel="noopener">Átlátszó – határon túli támogatások / BGA</a>;
           <a href="https://atlatszo.ro/nerdely/bethlen-gabor-alap-dontesek-2024/" target="_blank" rel="noopener">Átlátszó 2024 döntések</a>;
-          BGA hivatalos beszámolók 2021–2023 (bgazrt.hu / parlament).
+          <a href="https://atlatszo.ro/nerdely/bethlen-gabor-alap-2025-rmdsz-alapitvanyai/" target="_blank" rel="noopener">Átlátszó 2025 döntések (2026-02) – 34,9 md Ft romániai</a>;
+          BGA hivatalos beszámolók 2019–2023 (bgazrt.hu / parlament) — 2019/2022/2023 egyedi sor.
         </li>
         <li>
-          <span class="what">Pro Economica:</span>
-          KKM 2019 támogatási szerződések (kormany.hu);
+          <span class="what">Pro Economica (tényleges megyei bontás, nem súlyozott):</span>
+          <a href="https://www.proeconomicaalapitvany.ro/hirek/dontesi-lista" target="_blank" rel="noopener">PE 2019 nagyberuházás döntési lista (~24 md Ft / 343 m lej, HR+CV+MS)</a>;
+          <a href="https://maszol.ro/gazdasag/125221-kozel-53-5-millio-eurot-fizettek-ki-a-szekelyfoldi-de-minimis-mez-gazdasagi-programban" target="_blank" rel="noopener">Maszol 2020 de minimis (HR 7,66 + CV 4,72 + MS 6,33 md Ft)</a>;
           <a href="https://24.hu/belfold/2025/10/22/erdely-pro-economica-alapitvany-rmdsz-fidesz-vissza-nem-teritendo-tamogatas/" target="_blank" rel="noopener">24.hu 2025 – 7,3 md Ft hullám</a>;
-          <a href="https://telex.hu/transtelex/2026/06/17/pro-economica-alapitvany-tamogatas-magyarorszag" target="_blank" rel="noopener">Transtelex/Telex 2026 – ~9,6 md Ft</a>.
+          <a href="https://telex.hu/transtelex/2026/06/17/pro-economica-alapitvany-tamogatas-magyarorszag" target="_blank" rel="noopener">Transtelex/Telex 2026 – +9,64 md Ft tranzs (HR ~5,73 + MS ~3,89)</a>.
         </li>
         <li>
-          <span class="what">EU / kohézió (megyei állomány 2021–27):</span>
-          <a href="https://szekelyhon.ro/aktualis/mire-koltik-szekelyfoldon-a-sokmilliardos-unios-tamogatasokat" target="_blank" rel="noopener">Székelyhon – MIPE adatok</a>
+          <span class="what">EU / kohézió (megyei állomány):</span>
+          2014–20 teljes ciklus:
+          <a href="https://transtelex.ro/penzcsinalok/2022/11/28/eu-s-forrasok-megyek-kolozs-kovaszna-hargita-maros" target="_blank" rel="noopener">Transtelex – MIPE szerződött adatok</a>
+          (HR ~1,5–1,6 · CV ~0,86 · MS ~2,7–3,2 md lej);
+          2021–27:
+          <a href="https://szekelyhon.ro/aktualis/mire-koltik-szekelyfoldon-a-sokmilliardos-unios-tamogatasokat" target="_blank" rel="noopener">Székelyhon – MIPE adatok (2026-09 snapshot)</a>
           (HR ~2,86 · CV ~1,59 · MS ~3,84 md lej).
         </li>
         <li>
-          <span class="what">PNRR (megyei állomány):</span>
-          <a href="https://bazadate.ro/beneficiari/judet/harghita/pnrr" target="_blank" rel="noopener">BazaDate Harghita ~1,08 md lej</a>;
+          <span class="what">PNRR (megyei állomány, BazaDate élő aggregátum):</span>
+          <a href="https://bazadate.ro/beneficiari/judet/harghita/pnrr" target="_blank" rel="noopener">BazaDate Harghita ~1,07 md lej</a>;
           <a href="https://bazadate.ro/beneficiari/judet/covasna/pnrr" target="_blank" rel="noopener">Covasna ~0,72 md lej</a>;
-          <a href="https://bazadate.ro/beneficiari/judet/mures/pnrr" target="_blank" rel="noopener">Mureș ~2,28 md lej</a>
-          (MIPE / beneficiari aggregátum); Hargita Népe ~220 m€ összefoglaló.
+          <a href="https://bazadate.ro/beneficiari/judet/mures/pnrr" target="_blank" rel="noopener">Mureș ~2,51 md lej</a>
+          (MIPE / beneficiari aggregátum, 2026-09 körüli snapshot).
         </li>
         <li>
           <span class="what">Anghel Saligny (megyei keret, 2022–):</span>
@@ -423,6 +437,22 @@
         label: "Átlátszó 2024",
         url: "https://atlatszo.ro/nerdely/bethlen-gabor-alap-dontesek-2024/",
       },
+      atlatszo2025: {
+        label: "Átlátszó 2025 (2026-02)",
+        url: "https://atlatszo.ro/nerdely/bethlen-gabor-alap-2025-rmdsz-alapitvanyai/",
+      },
+      pe2019: {
+        label: "PE döntési lista 2019",
+        url: "https://www.proeconomicaalapitvany.ro/hirek/dontesi-lista",
+      },
+      pe2019Atlatszo: {
+        label: "Átlátszó PE 2019",
+        url: "https://atlatszo.ro/nerdely/megtudjuk-kik-fejlesztik-szekelyfoldet-24-milliard-forintbol-igeri-a-pro-economica-alapitvany/",
+      },
+      peDeMinimis: {
+        label: "Maszol de minimis",
+        url: "https://maszol.ro/gazdasag/125221-kozel-53-5-millio-eurot-fizettek-ki-a-szekelyfoldi-de-minimis-mez-gazdasagi-programban",
+      },
       pe24: {
         label: "24.hu PE",
         url: "https://24.hu/belfold/2025/10/22/erdely-pro-economica-alapitvany-rmdsz-fidesz-vissza-nem-teritendo-tamogatas/",
@@ -434,6 +464,10 @@
       szekelyhonEu: {
         label: "Székelyhon–MIPE",
         url: "https://szekelyhon.ro/aktualis/mire-koltik-szekelyfoldon-a-sokmilliardos-unios-tamogatasokat",
+      },
+      eu2014: {
+        label: "Transtelex EU 2014–20",
+        url: "https://transtelex.ro/penzcsinalok/2022/11/28/eu-s-forrasok-megyek-kolozs-kovaszna-hargita-maros",
       },
       pnrrHr: {
         label: "BazaDate HR",
@@ -461,50 +495,83 @@
       },
     };
 
-    // Erdély / RO HU channel (m €)
+    // Erdély / RO HU channel (m €). 2019/2022/2023 = egyedi* sor (nem teljes összeg).
     const bgaErdely = [
-      { year: 2017, eurM: 146, note: "~46,6 md Ft", refs: [L.atlatszoBga, L.marchis] },
-      { year: 2018, eurM: 147, note: "~47 md Ft", refs: [L.atlatszoBga, L.marchis] },
-      { year: 2020, eurM: 132, note: "~46,7 md Ft", refs: [L.atlatszoBga, L.marchis] },
-      { year: 2021, eurM: 67, note: "~24,5 md Ft", refs: [L.atlatszoBga, L.marchis] },
-      { year: 2022, eurM: 30, note: "egyedi* ~11,6 md Ft · BGA beszámoló", refs: [L.atlatszoBga, L.marchis] },
-      { year: 2023, eurM: 65, note: "egyedi* ~25 md Ft · BGA beszámoló", refs: [L.atlatszoBga, L.marchis] },
+      { year: 2017, eurM: 146, note: "~46,6 md Ft · teljes Erdély döntés", refs: [L.atlatszoBga, L.marchis] },
+      { year: 2018, eurM: 147, note: "~47 md Ft · teljes Erdély döntés", refs: [L.atlatszoBga, L.marchis] },
+      { year: 2019, eurM: 73, note: "egyedi* ~24,2 md Ft · BGA beszámoló (nem teljes összeg)", refs: [L.atlatszoBga, L.marchis] },
+      { year: 2020, eurM: 132, note: "~46,7 md Ft · teljes Erdély döntés", refs: [L.atlatszoBga, L.marchis] },
+      { year: 2021, eurM: 66, note: "~24,5 md Ft / 66,5 m€ · teljes Erdély döntés", refs: [L.atlatszoBga, L.marchis] },
+      { year: 2022, eurM: 30, note: "egyedi* ~11,6 md Ft · BGA beszámoló (nem teljes összeg)", refs: [L.atlatszoBga, L.marchis] },
+      { year: 2023, eurM: 61, note: "egyedi* ~25 md Ft / 61 m€ · BGA beszámoló (nem teljes összeg)", refs: [L.atlatszoBga, L.marchis] },
       { year: 2024, eurM: 90, note: "~36 md Ft", refs: [L.atlatszo2024, L.marchis] },
-      { year: 2025, eurM: 90, note: "~35 md Ft (RO)", refs: [L.atlatszo2024, L.marchis] },
+      { year: 2025, eurM: 90, note: "~34,9 md Ft romániai (Átlátszó, 2026-02)", refs: [L.atlatszo2025, L.marchis] },
     ];
-    const peErdely = [
-      { year: 2019, eurM: 62, note: "~22,6 md Ft KKM→PE", refs: [L.pe24, L.marchis] },
-      { year: 2020, eurM: 70, note: "CED20C ~25 md Ft", refs: [L.pe24, L.marchis] },
-      { year: 2025, eurM: 25, note: "~9,6 md Ft hullám", refs: [L.peTelex, L.pe24, L.marchis] },
-    ];
+    // PE: tényleges székelyföldi megyei bontás — NEM népességarányos visszaosztás.
+    const pe = {
+      hr: [
+        {
+          year: 2020,
+          eurM: 22,
+          note: "de minimis kifizetés: HR 7,66 md Ft (~21,9 m€)",
+          refs: [L.peDeMinimis],
+        },
+        {
+          year: 2025,
+          eurM: 14,
+          note: "2025-ös hullám HR tételei ~5,73 md Ft (Ditró 2,95 + Gyergyószentmiklós 2,22 + Tusnádfürdő 0,56)",
+          refs: [L.peTelex],
+        },
+      ],
+      s3: [
+        {
+          year: 2019,
+          eurM: 73,
+          note: "nagyberuházás ~24 md Ft / 343 m lej — teljes keret HR+CV+MS (31/18/17 pályázat; megyei összegek nincsenek közölve)",
+          refs: [L.pe2019, L.pe2019Atlatszo],
+        },
+        {
+          year: 2020,
+          eurM: 53,
+          note: "de minimis: HR 7,66 + CV 4,72 + MS 6,33 md Ft = 18,71 md Ft (~53,5 m€)",
+          refs: [L.peDeMinimis],
+        },
+        {
+          year: 2025,
+          eurM: 24,
+          note: "2025-ös hullám ~9,64 md Ft: HR ~5,73 + MS ~3,89 md Ft, CV 0 ebben a tranzsban (2025 végén–2026-ban döntött)",
+          refs: [L.peTelex, L.pe24],
+        },
+      ],
+    };
 
     // RO channel facts (m €)
     const eu = {
       hr: [
         {
           year: 2017,
-          eurM: 220,
-          note: "2014–20 POR+PNDR indikátor (állomány)",
-          refs: [L.szekelyhonEu],
+          eurM: 310,
+          note: "2014–20 teljes ciklus HR ~1,5–1,6 md lej (~310 m€, 5 lej/€)",
+          refs: [L.eu2014],
         },
         {
           year: 2024,
-          eurM: 580,
-          note: "2021–27 ~2,86 md lej",
+          eurM: 572,
+          note: "2021–27 ~2,86 md lej — MIPE állomány (2026-09 körüli snapshot, ko-finanszírozással)",
           refs: [L.szekelyhonEu],
         },
       ],
       s3: [
         {
           year: 2017,
-          eurM: 500,
-          note: "2014–20 indikátor HR+CV+MS (durva)",
-          refs: [L.szekelyhonEu],
+          eurM: 1070,
+          note: "2014–20 teljes ciklus HR ~1,55 + CV 0,86 + MS 2,7–3,2 md lej (~5,4 md lej ≈ 1070 m€)",
+          refs: [L.eu2014],
         },
         {
           year: 2024,
           eurM: 1660,
-          note: "2021–27: 2,86+1,59+3,84 md lej",
+          note: "2021–27: 2,86+1,59+3,84 md lej — MIPE állomány (2026-09 körüli snapshot)",
           refs: [L.szekelyhonEu],
         },
       ],
@@ -512,14 +579,14 @@
     const pnrr = {
       hr: [{
         year: 2023,
-        eurM: 220,
-        note: "Hargita PNRR ~1,08 md lej (~220 m€)",
+        eurM: 214,
+        note: "Hargita PNRR ~1,07 md lej (~214 m€, BazaDate élő aggregátum)",
         refs: [L.pnrrHr],
       }],
       s3: [{
         year: 2023,
-        eurM: 815,
-        note: "HR+CV+MS PNRR: 1,08+0,72+2,28 md lej (~815 m€)",
+        eurM: 860,
+        note: "HR+CV+MS PNRR: 1,07+0,72+2,51 md lej (~860 m€, BazaDate élő aggregátum)",
         refs: [L.pnrrHr, L.pnrrCv, L.pnrrMs],
       }],
     };
@@ -547,8 +614,8 @@
       }],
       pnrr: [{
         year: 2023,
-        eurM: 668,
-        note: "Kolozs PNRR ~3,34 md lej (BazaDate)",
+        eurM: 672,
+        note: "Kolozs PNRR ~3,36 md lej (BazaDate)",
         refs: [L.pnrrClj],
       }],
       sal: [{
@@ -568,7 +635,8 @@
     };
     const years = [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025];
 
-    let mode = "hr"; // hr | s3
+    let mode = "s3"; // hr | s3 — B (HR+CV+MS) az induló nézet
+    let layout = "timeline"; // timeline | pack
 
     function buildData(m) {
       const w = m === "hr" ? W_HR : W_S3;
@@ -602,33 +670,19 @@
           });
         }
       });
-      peErdely.forEach((d) => {
+      (m === "hr" ? pe.hr : pe.s3).forEach((d) => {
         out.push({
           year: d.year,
           source: "PE",
           lane: "hu",
           place: region,
           ghost: false,
-          imputed: true,
-          eurM: Math.round(d.eurM * w),
-          label: `Pro Economica* → ${region}`,
-          note: `Erdély ${d.eurM} m€ × ${Math.round(w * 1000) / 10}% · ${d.note}`,
+          imputed: false,
+          eurM: d.eurM,
+          label: `Pro Economica → ${region}`,
+          note: d.note,
           refs: d.refs,
         });
-        if (m === "s3") {
-          out.push({
-            year: d.year,
-            source: "PE",
-            lane: "hu",
-            place: "Erdély",
-            ghost: true,
-            imputed: false,
-            eurM: d.eurM,
-            label: `Pro Economica → Erdély`,
-            note: `Erdély / PE teljes · ${d.note}`,
-            refs: d.refs,
-          });
-        }
       });
       (m === "hr" ? eu.hr : eu.s3).forEach((d) => {
         out.push({
@@ -730,7 +784,7 @@
       const region = mode === "hr" ? "Hargita" : "HR+CV+MS";
       document.getElementById("tableDek").innerHTML =
         `Mód: <strong>${region}</strong> · súly <strong>${wPct}</strong> (erdélyi magyarokból). ` +
-        `Becsült sorok: BGA/PE Erdély-döntés × ${wPct}. EU/PNRR/Saligny: tényleges megyei állomány / keret.`;
+        `Becsült sorok: csak BGA Erdély-döntés × ${wPct}. PE/EU/PNRR/Saligny: tényleges megyei/program-állomány.`;
 
       const rows = [];
       // Keep chronological, then source order.
@@ -760,11 +814,8 @@
             : "—";
           weight = d.ghost ? "Erdély (teljes)" : `× ${wPct}`;
         } else if (d.source === "PE") {
-          const raw = peErdely.find((x) => x.year === d.year);
-          baseHtml = raw
-            ? link(`~${fmt(raw.eurM)} m€`, `${primary.label} · Erdély / PE`)
-            : "—";
-          weight = d.ghost ? "Erdély (teljes)" : `× ${wPct}`;
+          baseHtml = mode === "hr" ? "Hargita PE tény" : "HR+CV+MS PE tény";
+          weight = "tény";
         } else if (d.source === "EU") {
           baseHtml = isClj ? "Kolozs állomány" : mode === "hr" ? "Hargita állomány" : "HR+CV+MS állomány";
           weight = "tény";
@@ -791,7 +842,7 @@
           ? '<span class="tag imp">becsült</span>'
           : '<span class="tag act">tény</span>';
 
-        const valHtml = (d.source === "PE" || d.source === "BGA") && !d.ghost
+        const valHtml = d.source === "BGA" && !d.ghost
           ? `<strong>~${fmt(d.eurM)}</strong>`
           : link(`~${fmt(d.eurM)}`, primary ? primary.label : "");
 
@@ -833,7 +884,7 @@
         return 130 + (i / (years.length - 1)) * (innerW - 130);
       };
       // Area ∝ euros. One scale for both modes so a given amount is the same circle.
-      const rScale = (eurM) => Math.sqrt(Math.max(0, eurM)) * 1.35;
+      const rScale = (eurM) => Math.sqrt(Math.max(0, eurM)) * 1.55;
 
       const slots = {
         hu: { BGA: 0.42, PE: 0.76 },
@@ -879,41 +930,74 @@
 
       const region = mode === "hr" ? "HARGITA" : "HR + CV + MS";
       const wPct = mode === "hr" ? "23,4%" : "53,5%";
-      band(
-        huY0,
-        huH,
-        "#f0e6d6",
-        `MAGYAR CSATORNA → ${region}*`,
-        `BGA + PE Erdély × ${wPct} (erdélyi magyar népességarány, becsült)`
-      );
-      band(
-        roY0,
-        roH,
-        "#e4ebe8",
-        `RO / EU CSATORNA → ${region}`,
-        "EU + PNRR állomány + Saligny keret (tény; Kolozs nélkül)"
-      );
+      if (layout === "timeline") {
+        band(
+          huY0,
+          huH,
+          "#f0e6d6",
+          `MAGYAR CSATORNA → ${region}*`,
+          `BGA* Erdély × ${wPct} (becsült) · PE: tényleges megyei bontás`
+        );
+        band(
+          roY0,
+          roH,
+          "#e4ebe8",
+          `RO / EU CSATORNA → ${region}`,
+          "EU + PNRR állomány + Saligny keret (tény; Kolozs nélkül)"
+        );
 
-      years.forEach((yr) => {
-        const xx = x(yr);
-        const grid = document.createElementNS(svgNS, "line");
-        grid.setAttribute("x1", xx);
-        grid.setAttribute("x2", xx);
-        grid.setAttribute("y1", 0);
-        grid.setAttribute("y2", innerH);
-        grid.setAttribute("stroke", "#cfc4b0");
-        grid.setAttribute("stroke-dasharray", "2 5");
-        grid.setAttribute("opacity", "0.55");
-        g.appendChild(grid);
-        const lab = document.createElementNS(svgNS, "text");
-        lab.setAttribute("x", xx);
-        lab.setAttribute("y", innerH + 28);
-        lab.setAttribute("text-anchor", "middle");
-        lab.setAttribute("fill", "#5c564c");
-        lab.setAttribute("font-size", "12");
-        lab.textContent = yr;
-        g.appendChild(lab);
-      });
+        years.forEach((yr) => {
+          const xx = x(yr);
+          const grid = document.createElementNS(svgNS, "line");
+          grid.setAttribute("x1", xx);
+          grid.setAttribute("x2", xx);
+          grid.setAttribute("y1", 0);
+          grid.setAttribute("y2", innerH);
+          grid.setAttribute("stroke", "#cfc4b0");
+          grid.setAttribute("stroke-dasharray", "2 5");
+          grid.setAttribute("opacity", "0.55");
+          g.appendChild(grid);
+          const lab = document.createElementNS(svgNS, "text");
+          lab.setAttribute("x", xx);
+          lab.setAttribute("y", innerH + 28);
+          lab.setAttribute("text-anchor", "middle");
+          lab.setAttribute("fill", "#5c564c");
+          lab.setAttribute("font-size", "12");
+          lab.textContent = yr;
+          g.appendChild(lab);
+        });
+      } else {
+        const halfW = innerW / 2;
+        const charted = data.filter((d) => !d.ghost && d.place !== "Kolozs");
+        const huSum = charted.filter((d) => d.lane === "hu").reduce((s, d) => s + d.eurM, 0);
+        const roSum = charted.filter((d) => d.lane === "ro").reduce((s, d) => s + d.eurM, 0);
+        const huAvg = Math.round(huSum / 9);
+        const roAvg = Math.round(roSum / 9);
+        function packBand(x0, w, fill, title, sub) {
+          const rect = document.createElementNS(svgNS, "rect");
+          rect.setAttribute("x", x0);
+          rect.setAttribute("y", 0);
+          rect.setAttribute("width", w);
+          rect.setAttribute("height", innerH);
+          rect.setAttribute("fill", fill);
+          rect.setAttribute("rx", 8);
+          g.appendChild(rect);
+          const t = document.createElementNS(svgNS, "text");
+          t.setAttribute("class", "band-title");
+          t.setAttribute("x", x0 + 14);
+          t.setAttribute("y", 22);
+          t.textContent = title;
+          g.appendChild(t);
+          const s = document.createElementNS(svgNS, "text");
+          s.setAttribute("class", "band-sub");
+          s.setAttribute("x", x0 + 14);
+          s.setAttribute("y", 38);
+          s.textContent = sub;
+          g.appendChild(s);
+        }
+        packBand(0, halfW - 8, "#f0e6d6", `MAGYAR CSATORNA → ${region}* · Σ ~${fmt(huSum)} m€`, `Átlag ~${fmt(huAvg)} m€/év (Σ/9 év) · BGA* becsült + PE tény`);
+        packBand(halfW + 8, halfW - 8, "#e4ebe8", `RO / EU CSATORNA → ${region} · Σ ~${fmt(roSum)} m€`, `Átlag ~${fmt(roAvg)} m€/év (Σ/9 év) · EU + PNRR + Saligny tény (Kolozs nélkül)`);
+      }
 
       // Kolozs and full-Erdély BGA/PE stay in the table only.
       const solids = data.filter((d) => !d.ghost && d.place !== "Kolozs");
@@ -929,6 +1013,39 @@
         .sort((a, b) => b.eurM - a.eurM);
       const inFront = ghosts.filter((g) => g.eurM < partner(g));
       const mid = [...solids].sort((a, b) => b.eurM - a.eurM);
+
+      // Pack layout: greedy spiral placement per channel (hu left, ro right).
+      const packPos = new Map();
+      if (layout === "pack") {
+        const halfW = innerW / 2;
+        const centers = {
+          hu: { x: halfW * 0.5, y: innerH * 0.56, xMin: 4, xMax: halfW - 12 },
+          ro: { x: halfW + halfW * 0.5, y: innerH * 0.56, xMin: halfW + 12, xMax: innerW - 4 },
+        };
+        ["hu", "ro"].forEach((lane) => {
+          const c = centers[lane];
+          const placed = [];
+          solids
+            .filter((d) => d.lane === lane)
+            .sort((a, b) => b.eurM - a.eurM)
+            .forEach((d) => {
+              const r = rScale(d.eurM);
+              let spot = null;
+              for (let t = 0; t < 6000 && !spot; t++) {
+                const ang = t * 0.42;
+                const dist = 3.1 * Math.sqrt(t) * (r * 0.5 + 3);
+                const px = c.x + dist * Math.cos(ang);
+                const py = c.y + dist * Math.sin(ang) * 0.9;
+                if (px - r < c.xMin || px + r > c.xMax || py - r < 48 || py + r > innerH - 8) continue;
+                const hit = placed.some((p) => Math.hypot(px - p.x, py - p.y) < r + p.r + 1.5);
+                if (!hit) spot = { x: px, y: py };
+              }
+              if (!spot) spot = { x: c.x, y: c.y };
+              placed.push({ x: spot.x, y: spot.y, r });
+              packPos.set(d, spot);
+            });
+        });
+      }
       [...behind, ...mid, ...inFront].forEach((d) => {
         const c = document.createElementNS(svgNS, "circle");
         const cls =
@@ -936,8 +1053,10 @@
           (d.imputed ? " imputed" : "") +
           (d.ghost ? " ghost" : "");
         c.setAttribute("class", cls);
-        c.setAttribute("cx", x(d.year));
-        c.setAttribute("cy", yPos(d));
+        const pos =
+          layout === "pack" ? packPos.get(d) || { x: 0, y: 0 } : { x: x(d.year), y: yPos(d) };
+        c.setAttribute("cx", pos.x);
+        c.setAttribute("cy", pos.y);
         c.setAttribute("r", rScale(d.eurM));
         c.setAttribute("fill", colors[d.source]);
         c.addEventListener("mousemove", (e) => {
@@ -952,6 +1071,16 @@
         });
         c.addEventListener("mouseleave", () => tip.classList.remove("on"));
         g.appendChild(c);
+        if (layout === "pack") {
+          const lab = document.createElementNS(svgNS, "text");
+          lab.setAttribute("x", pos.x);
+          lab.setAttribute("y", pos.y + rScale(d.eurM) + 11);
+          lab.setAttribute("text-anchor", "middle");
+          lab.setAttribute("fill", "#5c564c");
+          lab.setAttribute("font-size", "9.5");
+          lab.textContent = d.year;
+          g.appendChild(lab);
+        }
       });
 
       document.getElementById("modeLabel").innerHTML =
@@ -964,7 +1093,7 @@
         const scale = (box.width || host.clientWidth || width) / width;
         const sizeVals = [50, 200];
         document.getElementById("sizeLegend").innerHTML =
-          `<div class="cap">Buborékméret</div>` +
+          `<div class="cap"> </div>` +
           `<div class="bubbles">` +
           sizeVals
             .map((v) => {
@@ -989,9 +1118,18 @@
       render();
     }
 
+    function setLayout(l) {
+      layout = l;
+      document.getElementById("btn-timeline").setAttribute("aria-pressed", l === "timeline" ? "true" : "false");
+      document.getElementById("btn-pack").setAttribute("aria-pressed", l === "pack" ? "true" : "false");
+      render();
+    }
+
     let paintSizeLegend = () => {};
     document.getElementById("btn-hr").addEventListener("click", () => setMode("hr"));
     document.getElementById("btn-s3").addEventListener("click", () => setMode("s3"));
+    document.getElementById("btn-timeline").addEventListener("click", () => setLayout("timeline"));
+    document.getElementById("btn-pack").addEventListener("click", () => setLayout("pack"));
     window.addEventListener("resize", () => paintSizeLegend());
     render();
   </script>
